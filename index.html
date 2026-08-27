@@ -35,7 +35,64 @@
     <meta name="format-detection" content="telephone=no" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Static boot shell: paints branded content immediately while the app
+         bundle downloads and executes. React replaces it on first render. -->
+    <style>
+      #boot-shell {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
+        background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+        color: #0f172a;
+      }
+      #boot-shell.dark {
+        background: #0b1220;
+        color: #e2e8f0;
+      }
+      #boot-shell .bs-logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+      }
+      #boot-shell h1 {
+        margin: 8px 0 0;
+        font-family: Merriweather, Georgia, Cambria, "Times New Roman", serif;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      #boot-shell p {
+        margin: 0;
+        max-width: 22rem;
+        font-family: "Encode Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #64748b;
+      }
+      #boot-shell.dark p { color: #94a3b8; }
+    </style>
+    <div id="root"
+      ><div id="boot-shell">
+        <svg class="bs-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="hsl(221.2 83.2% 53.3%)"/><path d="M8 9C8 8.44772 8.44772 8 9 8H23C23.5523 8 24 8.44772 24 9V18C24 18.5523 23.5523 19 23 19H12L8 23V9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        <h1>CloudCLI</h1>
+        <p>Your coding agent command center. Chat with Claude Code, Codex and other agents, browse files, and manage projects from any device.</p>
+      </div></div
+    >
+    <script>
+      // Match the shell to the user's saved theme to avoid a light flash.
+      try {
+        var bsTheme = localStorage.getItem('theme');
+        if (bsTheme === 'dark' || (!bsTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.getElementById('boot-shell').classList.add('dark');
+        }
+      } catch (e) { /* shell theme is cosmetic */ }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
     
     <!-- Service Worker Registration -->

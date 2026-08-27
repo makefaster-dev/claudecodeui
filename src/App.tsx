@@ -1,3 +1,5 @@
+import { Suspense, lazy } from 'react';
+
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
 
@@ -7,8 +9,11 @@ import { TaskMasterProvider } from './contexts/TaskMasterContext';
 import { TasksSettingsProvider } from './contexts/TasksSettingsContext';
 import { WebSocketProvider } from './contexts/WebSocketContext';
 import { PluginsProvider } from './contexts/PluginsContext';
-import AppContent from './components/app/AppContent';
 import i18n from './i18n/config.js';
+
+// The authenticated application is loaded on demand so signed-out visitors
+// only download the auth screens, not the whole workspace UI.
+const AppContent = lazy(() => import('./components/app/AppContent'));
 
 const DEPLOYMENT_ASSET_DIRECTORIES = new Set(['assets', 'static', 'icons', 'images']);
 
@@ -113,10 +118,12 @@ export default function App() {
                 <TaskMasterProvider>
                 <ProtectedRoute>
                   <Router basename={routerBasename}>
-                    <Routes>
-                      <Route path="/" element={<AppContent />} />
-                      <Route path="/session/:sessionId" element={<AppContent />} />
-                    </Routes>
+                    <Suspense fallback={null}>
+                      <Routes>
+                        <Route path="/" element={<AppContent />} />
+                        <Route path="/session/:sessionId" element={<AppContent />} />
+                      </Routes>
+                    </Suspense>
                   </Router>
                 </ProtectedRoute>
                 </TaskMasterProvider>

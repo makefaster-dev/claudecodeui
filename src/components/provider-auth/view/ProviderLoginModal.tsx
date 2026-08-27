@@ -1,6 +1,10 @@
+import { Suspense, lazy } from 'react';
+
 import { X } from 'lucide-react';
 
-import StandaloneShell from '../../standalone-shell/view/StandaloneShell';
+// Loaded on demand: the embedded terminal pulls the xterm vendor bundle,
+// which must stay off the boot critical path.
+const StandaloneShell = lazy(() => import('../../standalone-shell/view/StandaloneShell'));
 import { IS_PLATFORM } from '../../../shared/utils';
 import type { LLMProvider } from '../../../types/app';
 
@@ -104,7 +108,9 @@ export default function ProviderLoginModal({
         </div>
 
         <div className="flex-1 overflow-hidden">
-          <StandaloneShell project={DEFAULT_PROJECT_FOR_EMPTY_SHELL} command={command} onComplete={handleComplete} minimal={true} />
+          <Suspense fallback={null}>
+            <StandaloneShell project={DEFAULT_PROJECT_FOR_EMPTY_SHELL} command={command} onComplete={handleComplete} minimal={true} />
+          </Suspense>
         </div>
       </div>
     </div>

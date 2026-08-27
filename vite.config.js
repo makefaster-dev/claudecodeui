@@ -48,22 +48,12 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       chunkSizeWarningLimit: 1000,
       rollupOptions: {
-        output: {
-          manualChunks: {
-            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-            'vendor-codemirror': [
-              '@uiw/react-codemirror',
-              '@codemirror/lang-css',
-              '@codemirror/lang-html',
-              '@codemirror/lang-javascript',
-              '@codemirror/lang-json',
-              '@codemirror/lang-markdown',
-              '@codemirror/lang-python',
-              '@codemirror/theme-one-dark'
-            ],
-            'vendor-xterm': ['@xterm/xterm', '@xterm/addon-fit', '@xterm/addon-clipboard', '@xterm/addon-webgl']
-          }
-        }
+        // No manualChunks pins: CodeMirror, xterm and friends are reached
+        // exclusively through dynamic imports, so Rollup splits them into
+        // lazy chunks on its own, and the boot path ships as few requests as
+        // possible. Pinning vendors hoisted shared helper modules into those
+        // chunks and dragged them onto the boot critical path.
+        output: {}
       }
     }
   }

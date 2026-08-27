@@ -14,8 +14,15 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+// Let the static boot shell paint for one frame before mounting: on fast
+// connections the bundle can finish before first paint, and mounting
+// immediately would blank the shell without it ever reaching the screen.
+const mountApp = () => {
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  )
+}
+
+requestAnimationFrame(() => requestAnimationFrame(mountApp))

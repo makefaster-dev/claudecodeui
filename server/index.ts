@@ -50,6 +50,7 @@ import browserUseMcpRoutes from './modules/browser-use/browser-use-mcp.routes.js
 import { browserUseService } from './modules/browser-use/browser-use.service.js';
 import { initializeDatabase, sessionsDb } from './modules/database/index.js';
 import { configureWebPush } from './modules/notifications/index.js';
+import { createPrecompressedStaticMiddleware } from './modules/static-compression/index.js';
 
 const __dirname = getModuleDirectory(import.meta.url);
 // The server source runs from /server, while the compiled output runs from /dist-server/server.
@@ -200,6 +201,9 @@ app.use('/api/voice', authenticateToken, voiceRoutes);
 app.use(express.static(path.join(APP_ROOT, 'public')));
 
 // Static files served after API routes
+// Serve precompressed (.br/.gz) siblings emitted at build time before the
+// uncompressed fallback, so large bundles never travel uncompressed.
+app.use(createPrecompressedStaticMiddleware(path.join(APP_ROOT, 'dist')));
 // Add cache control: HTML files should not be cached, but assets can be cached
 app.use(express.static(path.join(APP_ROOT, 'dist'), {
     setHeaders: (res, filePath) => {

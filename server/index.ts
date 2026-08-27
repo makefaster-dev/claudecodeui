@@ -208,10 +208,9 @@ app.use(createPrecompressedStaticMiddleware(path.join(APP_ROOT, 'dist')));
 app.use(express.static(path.join(APP_ROOT, 'dist'), {
     setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) {
-            // Prevent HTML caching to avoid service worker issues after builds
-            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-            res.setHeader('Pragma', 'no-cache');
-            res.setHeader('Expires', '0');
+            // Short freshness window: repeat visits skip the document round
+            // trip for a minute while rebuilds still propagate via revalidation
+            res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
         } else if (filePath.match(/\.(js|css|woff2?|ttf|eot|svg|png|jpg|jpeg|gif|ico)$/)) {
             // Cache static assets for 1 year (they have hashed names)
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
@@ -239,10 +238,8 @@ app.get('*', (req, res) => {
 
     // Check if dist/index.html exists (production build available)
     if (fs.existsSync(indexPath)) {
-        // Set no-cache headers for HTML to prevent service worker issues
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        res.setHeader('Pragma', 'no-cache');
-        res.setHeader('Expires', '0');
+        // Short freshness window (see static asset handling above)
+        res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
         res.sendFile(indexPath);
     } else {
         // In development, redirect to Vite dev server only if dist doesn't exist

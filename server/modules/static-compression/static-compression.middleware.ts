@@ -32,11 +32,10 @@ const CANDIDATES: EncodingCandidate[] = [
 
 function setCacheHeaders(res: Response, filePath: string): void {
   if (filePath.endsWith('.html')) {
-    // Match the uncompressed HTML behavior: never cache so a rebuild is
-    // picked up immediately (service worker safety).
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
+    // Short freshness window: repeat visits within a minute skip the
+    // document round trip entirely, while a rebuild is still picked up
+    // within seconds via revalidation.
+    res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
   } else {
     // Hashed build assets are immutable.
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
